@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Біографія та аналіз</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    form { margin-bottom: 20px; }
+    label { display: block; margin-top: 10px; }
+    input, select { width: 100%; padding: 5px; }
+    #analysis, #list { margin-top: 20px; padding: 10px; border: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+  <h1>Заповніть біографію</h1>
+  <form id="bioForm">
+    <label>Ім’я: <input type="text" id="first_name"></label>
+    <label>Прізвище: <input type="text" id="last_name"></label>
+    <label>Дата народження: <input type="date" id="birthdate"></label>
+    <label>Вид діяльності: <input type="text" id="activity"></label>
+    <label>Роль:
+      <select id="role">
+        <option value="Учень">Учень</option>
+        <option value="Вчитель">Вчитель</option>
+        <option value="Адміністратор">Адміністратор</option>
+      </select>
+    </label>
+    <button type="button" onclick="addPerson()">Зберегти та аналізувати</button>
+  </form>
+
+  <div id="analysis"></div>
+  <div id="list">
+    <h2>Список біографій</h2>
+    <ul id="peopleList"></ul>
+  </div>
+
+  <script>
+    let people = JSON.parse(localStorage.getItem("people")) || [];
+
+    function addPerson() {
+      const first_name = document.getElementById("first_name").value;
+      const last_name = document.getElementById("last_name").value;
+      const birthdate = document.getElementById("birthdate").value;
+      const activity = document.getElementById("activity").value;
+      const role = document.getElementById("role").value;
+
+      const person = { first_name, last_name, birthdate, activity, role };
+      people.push(person);
+
+      localStorage.setItem("people", JSON.stringify(people));
+
+      analyze(person);
+      renderList();
+    }
+
+    function analyze(person) {
+      let text = `<h2>Аналіз біографії ${person.first_name} ${person.last_name}</h2>`;
+      if (person.activity.toLowerCase().includes("програм")) {
+        text += "<p>Ця людина займається програмуванням — сфера ІТ.</p>";
+      } else if (person.activity.toLowerCase().includes("знім")) {
+        text += "<p>Ця людина працює з обробкою знімків — сфера медіа/дизайну.</p>";
+      } else {
+        text += `<p>Діяльність: ${person.activity}.</p>`;
+      }
+
+      text += `<p>Роль: ${person.role}.</p>`;
+      document.getElementById("analysis").innerHTML = text;
+    }
+
+    function renderList() {
+      const list = document.getElementById("peopleList");
+      list.innerHTML = "";
+      people.forEach((p, index) => {
+        let item = `<li>${p.first_name} ${p.last_name} — ${p.activity} (${p.role})`;
+        if (p.role === "Адміністратор") {
+          item += ` <button onclick="editPerson(${index})">Редагувати</button>
+                    <button onclick="deletePerson(${index})">Видалити</button>`;
+        }
+        item += "</li>";
+        list.innerHTML += item;
+      });
+    }
+
+    function editPerson(index) {
+      const p = people[index];
+      document.getElementById("first_name").value = p.first_name;
+      document.getElementById("last_name").value = p.last_name;
+      document.getElementById("birthdate").value = p.birthdate;
+      document.getElementById("activity").value = p.activity;
+      document.getElementById("role").value = p.role;
+      people.splice(index, 1);
+      localStorage.setItem("people", JSON.stringify(people));
+      renderList();
+    }
+
+    function deletePerson(index) {
+      people.splice(index, 1);
+      localStorage.setItem("people", JSON.stringify(people));
+      renderList();
+    }
+
+    // при завантаженні сторінки показати список
+    renderList();
+  </script>
+</body>
+</html>
